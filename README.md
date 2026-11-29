@@ -1,6 +1,30 @@
-# Alex Portfolio
+# Alex Garulli — Portfolio & Publishing Platform
 
-Minimal Next.js App Router project for a Contentful-backed portfolio. This phase prepares the content model and a migration script. It does not include the site design, and it does not change existing Contentful content unless you explicitly apply the migration later.
+[Live website](https://www.alexgarulli.org.uk/) · [Professional services](https://www.alexgarulli.org.uk/services) · [Blog API](https://github.com/artitudinale1/alex-blog-api) · [Publishing engine](https://github.com/artitudinale1/agentic-publishing-lab)
+
+A content-driven professional portfolio and blog built with Next.js, React and TypeScript. It demonstrates a headless CMS architecture, independent GraphQL backend, authenticated editorial workflows and server-side AI integration.
+
+## Architecture
+
+- **Portfolio:** Contentful-backed professional experience, projects and services.
+- **Blog:** a separate Node.js, GraphQL Yoga and MongoDB API, rather than storing articles in the portfolio CMS.
+- **Editorial workflow:** GitHub sign-in through Auth.js, server-side authorisation and Cloudinary image uploads.
+- **AI integration:** the Agentic Publishing Lab is imported as a pinned Git dependency. Its server-side engine supports draft generation, tool calling and validation; publication remains a separate human-controlled operation.
+- **Deployment:** Next.js on Vercel, blog API separately on Render.
+
+## Local development
+
+```bash
+npm install
+cp .env.example .env
+npm run dev
+```
+
+Configure the Contentful delivery credentials for the portfolio. Editorial features additionally require the relevant server-side credentials. Never commit secrets. Use `npm run build` for a production build and `npm run lint` for linting.
+
+## Contentful migration tooling
+
+The following sections document the original migration workflow, retained for maintenance and reference. The migration is separate from the running website.
 
 ## Setup
 
@@ -125,6 +149,6 @@ For local sign-in, also allow `http://localhost:3000/api/auth/callback/github`. 
 
 Image uploads are available only after that sign-in. Set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET` on the server. They are already configured for Vercel Production. Do not prefix them with `NEXT_PUBLIC_`. Uploaded files are stored in the Cloudinary folder `alex-blog`.
 
-## Latest dry-run
+## Historical migration snapshot
 
 The 6 experience entries, 6 project entries, and the profile entry are published in space `i2d1ui3ps58s`, environment `master`. The Content Delivery API returns all 13 entries.
