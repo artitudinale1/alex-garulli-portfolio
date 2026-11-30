@@ -15,27 +15,27 @@ const copy = {
   en: {
     settings: "Analytics preferences",
     policy: "Privacy & Cookies",
-    description: "Allow Vercel Analytics to measure visits to this site?",
-    accept: "Accept",
-    reject: "Reject",
+    description: "Vercel Analytics measures visits to this site. You can turn it on or off here.",
+    enable: "Enable",
+    disable: "Disable",
     accepted: "Analytics is on.",
     rejected: "Analytics is off.",
   },
   it: {
     settings: "Preferenze di analisi",
     policy: "Privacy e cookie",
-    description: "Vuoi consentire a Vercel Analytics di misurare le visite a questo sito?",
-    accept: "Accetta",
-    reject: "Rifiuta",
+    description: "Vercel Analytics misura le visite a questo sito. Puoi attivarlo o disattivarlo qui.",
+    enable: "Attiva",
+    disable: "Disattiva",
     accepted: "L’analisi delle visite è attiva.",
     rejected: "L’analisi delle visite è disattivata.",
   },
   ja: {
     settings: "アクセス解析の設定",
     policy: "プライバシーとCookie",
-    description: "Vercel Analytics によるこのサイトのアクセス解析を許可しますか？",
-    accept: "許可する",
-    reject: "拒否する",
+    description: "Vercel Analytics はこのサイトへのアクセスを計測します。ここで有効・無効を切り替えられます。",
+    enable: "有効にする",
+    disable: "無効にする",
     accepted: "アクセス解析は有効です。",
     rejected: "アクセス解析は無効です。",
   },
@@ -57,11 +57,11 @@ export function AnalyticsConsent({ locale }: { locale: SiteLocale }) {
         <summary>{labels.settings}</summary>
         <p id={descriptionId}>{labels.description}</p>
         <div className="privacy-choices" role="group" aria-describedby={descriptionId} aria-label={labels.settings}>
-          <button type="button" onClick={() => setAnalyticsPreference("accepted")}>{labels.accept}</button>
-          <button type="button" onClick={() => setAnalyticsPreference("rejected")}>{labels.reject}</button>
+          <button type="button" onClick={() => setAnalyticsPreference("accepted")}>{labels.enable}</button>
+          <button type="button" onClick={() => setAnalyticsPreference("rejected")}>{labels.disable}</button>
         </div>
         <p role="status">
-          {preference === "accepted" ? labels.accepted : labels.rejected}
+          {preference === undefined ? null : preference === "accepted" ? labels.accepted : labels.rejected}
         </p>
       </details>
       {preference === "accepted" ? <Analytics beforeSend={analyticsBeforeSend} /> : null}
