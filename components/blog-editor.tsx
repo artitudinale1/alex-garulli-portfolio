@@ -2,7 +2,7 @@
 
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { publishArticle, saveDraft, unpublishArticle, type EditorActionResult } from "@/lib/blog/editor-actions";
+import { deleteArticle, publishArticle, saveDraft, unpublishArticle, type EditorActionResult } from "@/lib/blog/editor-actions";
 import { parseEditorInput, type EditorPost, type EditorStatus } from "@/lib/blog/editor";
 import { renderMarkdown } from "@/lib/blog/markdown";
 import { blogCategories, categoryLabel, type BlogCategory } from "@/lib/blog/schema";
@@ -155,6 +155,7 @@ export function BlogEditor({ posts, initialError }: { posts: EditorPost[]; initi
   }
 
   function run(action: "draft" | "publish" | "unpublish") {
+    if (busy) return;
     const parsed = parseEditorInput(form);
     if (!parsed.ok) {
       setError(parsed.message);
@@ -179,6 +180,36 @@ export function BlogEditor({ posts, initialError }: { posts: EditorPost[]; initi
     });
   }
 
+  function removeArticle() {
+    const article = items.find((item) => item.id === form.id);
+    if (busy || !article || !window.confirm(`Permanently delete “${article.title}”? This cannot be undone.`)) return;
+
+    setPendingLabel("Deleting article");
+    setError(null);
+    setNotice(null);
+    startTransition(async () => {
+      try {
+        const result = await deleteArticle(article.id);
+        if (!result.ok) {
+          setError(result.message);
+          return;
+        }
+        setItems((current) => current.filter((item) => item.id !== article.id));
+        setForm(emptyForm);
+        setPreview(false);
+        setImageAlt("");
+        setNotice(result.notice);
+        router.refresh();
+      } catch {
+        setError("The editor could not complete that request.");
+      } finally {
+        setPendingLabel(null);
+      }
+    });
+  }
+
+  const busy = pending || uploading !== null;
+  const deleting = pendingLabel === "Deleting article";
   const statusLabel = form.status === "PUBLISHED" ? "Published" : form.status === "DRAFT" ? "Draft" : "New article";
 
   return (
@@ -186,6 +217,7 @@ export function BlogEditor({ posts, initialError }: { posts: EditorPost[]; initi
       <section className="editor-list" aria-label="Articles">
         <button
           type="button"
+          disabled={deleting}
           onClick={() => {
             setForm(emptyForm);
             setPreview(false);
@@ -199,7 +231,7 @@ export function BlogEditor({ posts, initialError }: { posts: EditorPost[]; initi
         <ul>
           {items.map((post) => (
             <li key={post.id}>
-              <button type="button" onClick={() => select(post)} aria-current={form.id === post.id ? "true" : undefined}>
+              <button type="button" disabled={deleting} onClick={() => select(post)} aria-current={form.id === post.id ? "true" : undefined}>
                 <span className="eyebrow">{post.status === "PUBLISHED" ? "Published" : "Draft"}</span>
                 {post.title}
               </button>
@@ -236,15 +268,15 @@ export function BlogEditor({ posts, initialError }: { posts: EditorPost[]; initi
           <>
             <label>
               Title
-              <input value={form.title} maxLength={160} onChange={(event) => update({ title: event.target.value })} required />
+              <input value={form.title} maxLength={160} disabled={deleting} onChange={(event) => update({ title: event.target.value })} required />
             </label>
             <label>
               Slug
-              <input value={form.slug} maxLength={80} onChange={(event) => update({ slug: event.target.value })} required spellCheck={false} />
+              <input value={form.slug} maxLength={80} disabled={deleting} onChange={(event) => update({ slug: event.target.value })} required spellCheck={false} />
             </label>
             <label>
               Category
-              <select value={form.category} onChange={(event) => update({ category: event.target.value as BlogCategory })}>
+              <select value={form.category} disabled={deleting} onChange={(event) => update({ category: event.target.value as BlogCategory })}>
                 {blogCategories.map((category) => (
                   <option key={category} value={category}>
                     {categoryLabel(category)}
@@ -254,7 +286,7 @@ export function BlogEditor({ posts, initialError }: { posts: EditorPost[]; initi
             </label>
             <label>
               Excerpt
-              <textarea value={form.excerpt} maxLength={300} rows={3} onChange={(event) => update({ excerpt: event.target.value })} required />
+              <textarea value={form.excerpt} maxLength={300} rows={3} disabled={deleting} onChange={(event) => update({ excerpt: event.target.value })} required />
             </label>
             <fieldset className="editor-cover-field">
               <legend>Cover image</legend>
@@ -294,6 +326,7 @@ export function BlogEditor({ posts, initialError }: { posts: EditorPost[]; initi
                 value={form.contentMarkdown}
                 maxLength={100000}
                 rows={16}
+                disabled={deleting}
                 onChange={(event) => update({ contentMarkdown: event.target.value })}
                 required
               />
@@ -301,7 +334,7 @@ export function BlogEditor({ posts, initialError }: { posts: EditorPost[]; initi
             <div className="editor-upload">
               <label>
                 Image description
-                <input value={imageAlt} maxLength={120} onChange={(event) => setImageAlt(event.target.value)} />
+                <input value={imageAlt} maxLength={120} disabled={deleting} onChange={(event) => setImageAlt(event.target.value)} />
               </label>
               <label className="editor-file-button">
                 {uploading === "inline" ? "Uploading image" : "Upload image"}
@@ -339,18 +372,23 @@ export function BlogEditor({ posts, initialError }: { posts: EditorPost[]; initi
           </>
         )}
         <div className="editor-actions">
-          <button type="submit" disabled={pending}>
+          <button type="submit" disabled={busy}>
             Save draft
           </button>
-          <button type="button" data-secondary disabled={pending} onClick={() => setPreview((current) => !current)}>
+          <button type="button" data-secondary disabled={busy} onClick={() => setPreview((current) => !current)}>
             {preview ? "Edit" : "Preview"}
           </button>
-          <button type="button" disabled={pending} onClick={() => run("publish")}>
+          <button type="button" disabled={busy} onClick={() => run("publish")}>
             Publish
           </button>
           {form.status === "PUBLISHED" ? (
-            <button type="button" data-secondary disabled={pending} onClick={() => run("unpublish")}>
+            <button type="button" data-secondary disabled={busy} onClick={() => run("unpublish")}>
               Unpublish
+            </button>
+          ) : null}
+          {form.id ? (
+            <button type="button" data-secondary disabled={busy} onClick={removeArticle}>
+              Delete
             </button>
           ) : null}
         </div>
