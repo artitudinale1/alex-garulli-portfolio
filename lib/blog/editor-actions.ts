@@ -3,10 +3,11 @@
 import { revalidatePath, updateTag } from "next/cache";
 import { getPublishedPosts } from "@/lib/blog/posts";
 import { isBlogSlug } from "@/lib/blog/schema";
-import { parseEditorInput, type EditorPost } from "@/lib/blog/editor";
+import { isEditorPostId, parseEditorInput, type EditorPost } from "@/lib/blog/editor";
 import {
   EditorApiError,
   createEditorPost,
+  deleteEditorPost,
   publishEditorPost,
   readEditorPost,
   unpublishEditorPost,
@@ -15,9 +16,11 @@ import {
 
 export type EditorActionResult =
   | { ok: true; notice: string; post: EditorPost }
-  | { ok: false; message: string; post?: EditorPost };
+  | EditorActionFailure;
 
-function failure(error: unknown): EditorActionResult {
+type EditorActionFailure = { ok: false; message: string; post?: EditorPost };
+
+function failure(error: unknown): EditorActionFailure {
   if (error instanceof EditorApiError) return { ok: false, message: error.message };
   return { ok: false, message: "The editor could not complete that request." };
 }
@@ -84,4 +87,20 @@ export async function publishArticle(input: unknown): Promise<EditorActionResult
 
 export async function unpublishArticle(input: unknown): Promise<EditorActionResult> {
   return write(input, "unpublish");
+}
+
+export async function deleteArticle(id: unknown): Promise<{ ok: true; notice: string } | EditorActionFailure> {
+  if (typeof id !== "string" || !isEditorPostId(id)) {
+    return { ok: false, message: "That article could not be found." };
+  }
+  try {
+    const existing = await readEditorPost(id);
+    if (!existing) return { ok: false, message: "That article could not be found." };
+
+    await deleteEditorPost(existing.id);
+    await refreshPublicBlog([existing.slug]);
+    return { ok: true, notice: "Article deleted." };
+  } catch (error) {
+    return failure(error);
+  }
 }

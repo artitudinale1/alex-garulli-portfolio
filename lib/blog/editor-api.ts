@@ -59,6 +59,12 @@ const UNPUBLISH_MUTATION = `
   }
 `;
 
+const DELETE_MUTATION = `
+  mutation DeletePost($id: ID!) {
+    deletePost(id: $id)
+  }
+`;
+
 export class EditorApiError extends Error {
   constructor(message: string) {
     super(message);
@@ -161,4 +167,10 @@ export async function publishEditorPost(id: string): Promise<EditorPost> {
 
 export async function unpublishEditorPost(id: string): Promise<EditorPost> {
   return editorRequest(UNPUBLISH_MUTATION, { id }, (data) => onePost(data, "unpublishPost"));
+}
+
+export async function deleteEditorPost(id: string): Promise<void> {
+  await editorRequest<void>(DELETE_MUTATION, { id }, (data) => {
+    if (data.deletePost !== true) throw new EditorApiError("The blog API could not delete that article.");
+  });
 }
