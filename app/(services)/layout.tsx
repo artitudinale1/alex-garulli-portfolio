@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Analytics } from "@vercel/analytics/next";
+import { AnalyticsConsent } from "@/components/analytics-consent";
 import { documentClassName } from "@/components/document";
 import { siteUrl } from "@/lib/seo";
 import "../globals.css";
@@ -19,7 +19,7 @@ export default function ServicesLayout({ children }: { children: React.ReactNode
     <html lang="en" className={`${documentClassName("en")} services-page`}>
       <body>
         {children}
-        <Analytics />
+        <AnalyticsConsent locale="en" />
       </body>
     </html>
   );
