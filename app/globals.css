@@ -1163,3 +1163,56 @@ article > .blog-cover-frame {
     scroll-behavior: auto;
   }
 }
+
+.privacy-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 1.25rem;
+  width: min(var(--content), calc(100% - 2 * var(--space)));
+  margin: 0 auto;
+  padding: 1rem 0 1.5rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.9rem;
+}
+
+.privacy-footer a,
+.privacy-preferences summary,
+.privacy-policy a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.privacy-preferences summary {
+  cursor: pointer;
+}
+
+.privacy-preferences p {
+  margin: 0.65rem 0;
+}
+
+.privacy-choices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.privacy-choices button {
+  padding: 0.45rem 0.85rem;
+  border: 1px solid var(--accent);
+  border-radius: 0.5rem;
+  background: var(--card);
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+}
+
+.privacy-choices button:hover {
+  background: var(--bg);
+}
+
+.privacy-policy p {
+  max-width: 66ch;
+}

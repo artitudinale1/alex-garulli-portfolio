@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Analytics } from "@vercel/analytics/next";
+import { AnalyticsConsent } from "@/components/analytics-consent";
 import { documentClassName } from "@/components/document";
 import { localeChoices } from "@/lib/i18n/locales";
 import { canonicalUrl, localeMetadata } from "@/lib/seo";
@@ -20,7 +20,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         {children}
-        <Analytics />
+        <AnalyticsConsent locale="it" />
       </body>
     </html>
   );

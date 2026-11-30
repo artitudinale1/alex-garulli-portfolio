@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Analytics } from "@vercel/analytics/next";
+import { AnalyticsConsent } from "@/components/analytics-consent";
 import { documentClassName } from "@/components/document";
 import { japanese } from "@/lib/fonts";
 import { siteUrl } from "@/lib/seo";
@@ -19,7 +19,7 @@ export default function BlogLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${documentClassName("en")} ${japanese.variable}`}>
       <body className="blog-page">
         {children}
-        <Analytics />
+        <AnalyticsConsent locale="en" />
       </body>
     </html>
   );
