@@ -8,7 +8,7 @@ import {
   subscribeToAnalyticsPreference,
 } from "./analytics-consent.ts";
 
-test("analytics requires explicit acceptance and stops immediately after withdrawal", (t) => {
+test("analytics defaults to on, respects stored preferences and stops immediately after disabling", (t) => {
   const browser = new EventTarget();
   const values = new Map<string, string>();
   Object.assign(browser, {
@@ -23,8 +23,11 @@ test("analytics requires explicit acceptance and stops immediately after withdra
   const changes: (string | null)[] = [];
   const unsubscribe = subscribeToAnalyticsPreference(() => changes.push(getAnalyticsPreference()));
 
-  assert.equal(analyticsBeforeSend(pageview), null);
+  assert.equal(analyticsBeforeSend(pageview), pageview);
+  assert.equal(values.has(analyticsPreferenceKey), false);
   values.set(analyticsPreferenceKey, "invalid");
+  assert.equal(analyticsBeforeSend(pageview), pageview);
+  values.set(analyticsPreferenceKey, "rejected");
   assert.equal(analyticsBeforeSend(pageview), null);
   setAnalyticsPreference("rejected");
   assert.equal(values.get(analyticsPreferenceKey), "rejected");
@@ -40,12 +43,12 @@ test("analytics requires explicit acceptance and stops immediately after withdra
   assert.equal(analyticsBeforeSend(pageview), pageview);
   values.clear();
   browser.dispatchEvent(Object.assign(new Event("storage"), { key: null }));
-  assert.equal(analyticsBeforeSend(pageview), null);
-  assert.deepEqual(changes, ["rejected", "accepted", "rejected", "accepted", null]);
+  assert.equal(analyticsBeforeSend(pageview), pageview);
+  assert.deepEqual(changes, ["rejected", "accepted", "rejected", "accepted", "accepted"]);
   unsubscribe();
 });
 
-test("storage failure starts with analytics off and permits withdrawal for this page", (t) => {
+test("unreadable storage keeps analytics off until explicitly enabled for this page", (t) => {
   const browser = new EventTarget();
   Object.defineProperty(browser, "localStorage", {
     get() { throw new Error("Storage blocked"); },

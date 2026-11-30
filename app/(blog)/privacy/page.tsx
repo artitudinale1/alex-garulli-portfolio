@@ -16,7 +16,7 @@ export default function PrivacyPage() {
 
       <h2>Optional analytics</h2>
       <p>
-        If you accept, this site uses Vercel Web Analytics to measure visits. Vercel may receive page URLs, filtered query parameters,
+        This site uses Vercel Web Analytics by default to measure visits. Vercel may receive page URLs, filtered query parameters,
         referring sites, timestamps, and general information about browsers, devices and locations.
         Vercel describes Web Analytics as cookie-free and uses a short-lived identifier derived
         from the incoming request to measure visits.
@@ -25,7 +25,8 @@ export default function PrivacyPage() {
       <p>
         This site saves your analytics choice in this browser’s local storage so it can remember your
         preference on later visits. Use Analytics preferences in the footer to change your choice at
-        any time. Choose Reject to keep analytics off or withdraw a previous acceptance. Your choice applies across the site in this browser.
+        any time. Choose Disable to stop future analytics events, or Enable to turn analytics back on.
+        Any previously saved choice still applies across the site in this browser.
       </p>
 
       <h2>Services used to deliver the site</h2>

@@ -8,8 +8,9 @@ export function getAnalyticsPreference(): AnalyticsPreference | null {
   if (unsavedPreference) return unsavedPreference;
   try {
     const value = window.localStorage.getItem(analyticsPreferenceKey);
-    return value === "accepted" || value === "rejected" ? value : null;
+    return value === "rejected" ? "rejected" : "accepted";
   } catch {
+    // If storage cannot be read, we cannot rule out a saved opt-out.
     return null;
   }
 }
@@ -39,6 +40,6 @@ export function setAnalyticsPreference(value: AnalyticsPreference): void {
 }
 
 export function analyticsBeforeSend<T>(event: T): T | null {
-  // The analytics script stays loaded after unmounting. Check consent for every event.
+  // The analytics script stays loaded after unmounting. Check the preference for every event.
   return getAnalyticsPreference() === "accepted" ? event : null;
 }
